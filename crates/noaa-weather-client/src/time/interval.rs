@@ -182,7 +182,7 @@ impl Interval {
         match self.0 {
             Bounds::Between { end, .. } | Bounds::Ending { end, .. } => Some(end),
             Bounds::Starting { start, span } => start
-                .to_zoned(jiff::tz::TimeZone::UTC)
+                .to_zoned_datetime(jiff::tz::TimeZone::UTC)
                 .checked_add(span)
                 .ok()
                 .map(|zoned| zoned.timestamp()),
