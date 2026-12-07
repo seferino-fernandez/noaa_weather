@@ -36,7 +36,7 @@
 //! let error = "kslc!".parse::<StationId>().unwrap_err();
 //! assert_eq!(
 //!     error.to_string(),
-//!     "invalid station id \"kslc!\": must be 3 to 16 ASCII letters or digits"
+//!     "invalid station id \"kslc!\": must be 2 to 16 ASCII letters, digits, underscores, or hyphens"
 //! );
 //! # Ok::<(), noaa_weather_client::InvalidValue>(())
 //! ```
@@ -122,16 +122,26 @@ pub(crate) mod schema_tests {
         let too_long_cursor = "A".repeat(513);
 
         assert_pattern_matches_parser::<StationId>(
-            &["KSLC", "kslc", "ABC", "ABCDEFGHIJKLMNOP", "K1SL"],
+            &[
+                "KSLC",
+                "kslc",
+                "ABC",
+                "ABCDEFGHIJKLMNOP",
+                "K1SL",
+                "ER",
+                "APRS_K7PMV_13",
+                "SDGE-DSECSD",
+            ],
             &[
                 "",
-                "KS",
+                "K",
                 "ABCDEFGHIJKLMNOPQ",
                 "kslc!",
                 "K SLC",
                 "KSLÇ",
                 "KSLC\n",
-                "KS-LC",
+                "K.SLC",
+                "K/SLC",
             ],
         );
         assert_pattern_matches_parser::<OfficeId>(

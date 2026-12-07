@@ -85,7 +85,7 @@ impl fmt::Display for ValueKind {
 /// assert_eq!(error.input(), "kslc!");
 /// assert_eq!(
 ///     error.to_string(),
-///     "invalid station id \"kslc!\": must be 3 to 16 ASCII letters or digits"
+///     "invalid station id \"kslc!\": must be 2 to 16 ASCII letters, digits, underscores, or hyphens"
 /// );
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq)]

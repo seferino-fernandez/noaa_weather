@@ -14,6 +14,8 @@ pub(super) enum Chars {
     Alnum,
     /// ASCII letters, digits, and `-`.
     AlnumHyphen,
+    /// ASCII letters, digits, `_`, and `-`.
+    AlnumUnderscoreHyphen,
     /// Printable ASCII other than space (`!` through `~`).
     Printable,
     /// ASCII letters, digits, and the base64 and URL-safe base64 symbols
@@ -26,6 +28,9 @@ impl Chars {
         match self {
             Self::Alnum => byte.is_ascii_alphanumeric(),
             Self::AlnumHyphen => byte.is_ascii_alphanumeric() || byte == b'-',
+            Self::AlnumUnderscoreHyphen => {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-')
+            }
             Self::Printable => byte.is_ascii_graphic(),
             Self::Base64 => {
                 byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/' | b'=' | b'_' | b'-')
@@ -71,11 +76,11 @@ impl Rule {
 
 const STATION: Rule = Rule {
     kind: ValueKind::StationId,
-    min: 3,
+    min: 2,
     max: 16,
-    chars: Chars::Alnum,
+    chars: Chars::AlnumUnderscoreHyphen,
     case: Case::Upper,
-    reason: "must be 3 to 16 ASCII letters or digits",
+    reason: "must be 2 to 16 ASCII letters, digits, underscores, or hyphens",
 };
 
 const CWSU: Rule = Rule {
@@ -202,20 +207,23 @@ str_id! {
     /// An observation station identifier such as `KSLC` or `KDEN`.
     ///
     /// Used by `/stations/{stationId}` and its observation and TAF
-    /// sub-resources. Accepts 3 to 16 ASCII letters or digits and
-    /// uppercase-normalizes them.
+    /// sub-resources. Accepts 2 to 16 ASCII letters, digits, `_`, or `-` and
+    /// uppercase-normalizes them: NOAA's own listing includes two-letter ids
+    /// such as `ER`, APRS stations such as `APRS_K7PMV_13`, and hyphenated
+    /// network ids such as `SDGE-DSECSD`.
     ///
     /// ```
     /// use noaa_weather_client::StationId;
     ///
     /// let station: StationId = "kslc".parse()?;
     /// assert_eq!(station.as_str(), "KSLC");
+    /// assert_eq!("aprs_k7pmv_13".parse::<StationId>()?.as_str(), "APRS_K7PMV_13");
     /// assert!("K SLC".parse::<StationId>().is_err());
     /// # Ok::<(), noaa_weather_client::InvalidValue>(())
     /// ```
     StationId, parse_station,
-    "Observation station identifier, 3 to 16 ASCII letters or digits (for example KSLC).",
-    "^[A-Za-z0-9]{3,16}$"
+    "Observation station identifier, 2 to 16 ASCII letters, digits, underscores, or hyphens (for example KSLC or APRS_K7PMV_13).",
+    "^[A-Za-z0-9_-]{2,16}$"
 }
 
 str_id! {
@@ -399,28 +407,44 @@ mod tests {
         assert_eq!(String::from(station.clone()), "KSLC");
         assert_eq!(station.as_ref(), "KSLC");
         assert!("ABCDEFGHIJKLMNOP".parse::<StationId>().is_ok());
+        // Shapes NOAA's own `/stations` listing returns.
+        for (input, normalized) in [
+            ("er", "ER"),
+            ("APRS_AA6MV", "APRS_AA6MV"),
+            ("aprs_k7pmv_13", "APRS_K7PMV_13"),
+            ("APRS_N7UV_WX", "APRS_N7UV_WX"),
+            ("SDGE-DSECSD", "SDGE-DSECSD"),
+        ] {
+            assert_eq!(input.parse::<StationId>().unwrap().as_str(), normalized);
+        }
+        let decoded: StationId = serde_json::from_str("\"APRS_AA6MV\"").unwrap();
+        assert_eq!(decoded.as_str(), "APRS_AA6MV");
     }
 
     #[test]
     fn station_id_rejections_name_the_rule() {
         for input in [
             "",
-            "KS",
+            "K",
             "ABCDEFGHIJKLMNOPQ",
             "kslc!",
             "K SLC",
             " KSLC",
             "KSLÇ",
-            "KS-LC",
+            "K.SLC",
+            "K/SLC",
         ] {
             let error = rejected::<StationId>(input);
             assert_eq!(error.kind(), ValueKind::StationId, "{input:?}");
             assert_eq!(error.input(), input);
-            assert_eq!(error.reason(), "must be 3 to 16 ASCII letters or digits");
+            assert_eq!(
+                error.reason(),
+                "must be 2 to 16 ASCII letters, digits, underscores, or hyphens"
+            );
         }
         assert_eq!(
             rejected::<StationId>("kslc!").to_string(),
-            "invalid station id \"kslc!\": must be 3 to 16 ASCII letters or digits"
+            "invalid station id \"kslc!\": must be 2 to 16 ASCII letters, digits, underscores, or hyphens"
         );
     }
 

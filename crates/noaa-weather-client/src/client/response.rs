@@ -507,7 +507,7 @@ mod tests {
         let error = Error::from(invalid.clone());
         assert_eq!(
             error.to_string(),
-            "invalid input: invalid station id \"kslc!\": must be 3 to 16 ASCII letters or digits"
+            "invalid input: invalid station id \"kslc!\": must be 2 to 16 ASCII letters, digits, underscores, or hyphens"
         );
         assert!(matches!(&error, Error::Invalid(source) if *source == invalid));
         assert!(std::error::Error::source(&error).is_some());
