@@ -44,7 +44,7 @@ Office PDF and image downloads are deliberately different: `--output <PATH>` is 
 
 ## Typed arguments
 
-Identifiers, coordinates, and intervals are validated before any request is made, so a malformed value is a usage error with exit code 2 and a specific message (`invalid station id "K PHX": must be 3 to 16 ASCII letters or digits`). Lower-case codes are accepted and normalized.
+Identifiers, coordinates, and intervals are validated before any request is made, so a malformed value is a usage error with exit code 2 and a specific message (`invalid station id "K PHX": must be 2 to 16 ASCII letters, digits, underscores, or hyphens`). Lower-case codes are accepted and normalized.
 
 | Kind | Shape | Example |
 | --- | --- | --- |

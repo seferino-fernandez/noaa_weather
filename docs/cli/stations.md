@@ -1,6 +1,6 @@
 # Stations
 
-Station ids are 3 to 16 letters or digits and are upper-cased before the request. Time flags (`--start`, `--end`, `--time`, `--issued`) accept an RFC 3339 timestamp or a relative age such as `6h`, `30m`, or `2d`, resolved when the command starts. Malformed values are usage errors (exit code 2).
+Station ids are 2 to 16 letters, digits, underscores, or hyphens (`KPHX`, `APRS_AA6MV`) and are upper-cased before the request. Time flags (`--start`, `--end`, `--time`, `--issued`) accept an RFC 3339 timestamp or a relative age such as `6h`, `30m`, or `2d`, resolved when the command starts. Malformed values are usage errors (exit code 2).
 
 Get station metadata:
 
