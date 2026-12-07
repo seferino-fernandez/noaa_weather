@@ -6,7 +6,7 @@ use std::{
 };
 
 use jiff::{
-    Timestamp, Zoned,
+    Timestamp, ZonedDateTime,
     fmt::{
         StdFmtWrite,
         temporal::{DateTimePrinter, Pieces},
@@ -30,7 +30,7 @@ const PRINTER: DateTimePrinter = DateTimePrinter::new();
 /// `updated`, ...) as RFC 3339 text carrying the issuing office's local
 /// offset, for example `2026-09-02T03:48:00-04:00`. A bare
 /// [`jiff::Timestamp`] would keep the instant and lose the offset; a
-/// [`jiff::Zoned`] cannot be built from an offset alone. `OffsetDateTime`
+/// [`jiff::ZonedDateTime`] cannot be built from an offset alone. `OffsetDateTime`
 /// keeps both, so the text NOAA sent is the text this type prints.
 ///
 /// # Equality is by instant
@@ -87,21 +87,21 @@ impl OffsetDateTime {
         self.offset
     }
 
-    /// Returns the instant as a [`Zoned`] in a fixed-offset time zone.
+    /// Returns the instant as a [`ZonedDateTime`] in a fixed-offset time zone.
     ///
     /// The result prints as `…-04:00[-04:00]`, jiff's form for a zone that
     /// is only an offset. Use [`OffsetDateTime::in_tz`] to view it in a
     /// named zone instead.
     #[must_use]
-    pub fn to_zoned(self) -> Zoned {
-        self.timestamp.to_zoned(self.offset.to_time_zone())
+    pub fn to_zoned(self) -> ZonedDateTime {
+        self.timestamp.to_zoned_datetime(self.offset.to_time_zone())
     }
 
-    /// Returns the instant as a [`Zoned`] in `time_zone`, discarding the
+    /// Returns the instant as a [`ZonedDateTime`] in `time_zone`, discarding the
     /// original offset.
     #[must_use]
-    pub fn in_tz(self, time_zone: &TimeZone) -> Zoned {
-        self.timestamp.to_zoned(time_zone.clone())
+    pub fn in_tz(self, time_zone: &TimeZone) -> ZonedDateTime {
+        self.timestamp.to_zoned_datetime(time_zone.clone())
     }
 }
 

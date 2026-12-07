@@ -48,6 +48,14 @@ impl JsonSchema for CwaSequence {
     }
 }
 
+/// Schema for a [`Date`] argument.
+///
+/// `schemars` implements `JsonSchema` for jiff only through 0.2 (its `jiff02`
+/// feature), so this reproduces that implementation's inline schema for jiff 1.
+fn date_schema(_: &mut SchemaGenerator) -> Schema {
+    schemars::json_schema!({ "type": "string", "format": "date" })
+}
+
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase")]
 #[allow(dead_code, reason = "used when the family router is composed")]
@@ -60,6 +68,7 @@ struct CwsuArguments {
 #[allow(dead_code, reason = "used when the family router is composed")]
 struct CwaArguments {
     cwsu_id: CwsuId,
+    #[schemars(schema_with = "date_schema")]
     date: Date,
     sequence: CwaSequence,
 }
@@ -76,6 +85,7 @@ struct AtsuArguments {
 #[allow(dead_code, reason = "used when the family router is composed")]
 struct AtsuDateArguments {
     atsu_id: AtsuId,
+    #[schemars(schema_with = "date_schema")]
     date: Date,
 }
 
