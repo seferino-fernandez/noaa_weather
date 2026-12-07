@@ -193,6 +193,84 @@ fn narrower_than_the_floor_is_the_floor() {
     );
 }
 
+/// A long value wraps; the labels beside it do not. comfy-table otherwise
+/// shares the width out by content length and squeezes the label column down
+/// to a sliver, which split a TAF's "Report state" across two lines.
+#[test]
+fn fact_labels_stay_on_one_line_beside_a_long_value() {
+    let long = "Sky clear (SKC/CLR) at unavailable base \
+                (http://codes.wmo.int/common/nil/inapplicable) and then some more words";
+    let summary = Summary::new("Terminal Aerodrome Forecast").push(Section::Facts {
+        heading: None,
+        facts: vec![
+            Fact::new(
+                "Bulletin",
+                None,
+                Value::identifier("A_LTUS45KPSR071700_C_KPSR_20261207172000.xml"),
+            ),
+            Fact::new("Permissible use", None, Value::text(Some("Operational"))),
+            Fact::new("Report state", None, Value::text(Some("Forecast"))),
+            Fact::new("INITIAL FORECAST", None, Value::text(Some("Normal"))),
+            Fact::new("Clouds", None, Value::text(Some(long))),
+        ],
+    });
+
+    // At 100 columns everything fits whole. At 60 the 44-character bulletin
+    // id and the labels cannot both stay whole, and the identifier wins.
+    for (width, labels_whole) in [(60, false), (100, true)] {
+        let rendered = options(ColorMode::Never, width).render(&summary);
+        if labels_whole {
+            for label in ["Permissible use", "Report state", "INITIAL FORECAST"] {
+                assert!(
+                    rendered.contains(label),
+                    "{label:?} was split at width {width}:\n{rendered}"
+                );
+            }
+        }
+        assert!(
+            rendered.contains("A_LTUS45KPSR071700_C_KPSR_20261207172000.xml"),
+            "the identifier wrapped although it fits at width {width}:\n{rendered}"
+        );
+        assert!(
+            rendered
+                .lines()
+                .all(|line| line.chars().count() <= usize::from(width)),
+            "a line overflowed width {width}:\n{rendered}"
+        );
+    }
+}
+
+/// An identifier outranks the labels beside it: when both cannot stay whole,
+/// the label wraps and the identifier does not.
+#[test]
+fn a_facts_identifier_stays_whole_before_its_labels_do() {
+    let summary = Summary::new("Probe").push(Section::Facts {
+        heading: None,
+        facts: vec![
+            Fact::new(
+                "A rather long label of thirty chars",
+                None,
+                Value::text(Some("x")),
+            ),
+            Fact::new("Id", None, Value::identifier("ABCDEFGHIJKLMNOPQRST")),
+        ],
+    });
+
+    for width in [40, 44, 50] {
+        let rendered = options(ColorMode::Never, width).render(&summary);
+        assert!(
+            rendered.contains("ABCDEFGHIJKLMNOPQRST"),
+            "the identifier wrapped at width {width}:\n{rendered}"
+        );
+        assert!(
+            rendered
+                .lines()
+                .all(|line| line.chars().count() <= usize::from(width)),
+            "a line overflowed width {width}:\n{rendered}"
+        );
+    }
+}
+
 /// The destination here is not a terminal, so this locks down that escapes
 /// still reach a pipe when a caller asks for them explicitly.
 #[test]

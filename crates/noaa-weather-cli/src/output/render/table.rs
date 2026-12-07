@@ -100,9 +100,52 @@ fn facts_table(facts: &[Fact], options: &RenderOptions) -> String {
         .zip(&values)
         .filter(|(fact, _)| is_identifier(&fact.value))
         .map(|(_, value)| value.as_str());
-    keep_intact(&mut table, 1, widest(identifiers), 2, options);
+    let labels = widest(facts.iter().map(|fact| fact.label.as_ref()));
+    keep_facts_intact(&mut table, labels, widest(identifiers), options);
 
     table.to_string()
+}
+
+/// Keeps a facts table's identifiers, then its labels, whole.
+///
+/// The value column mixes identifiers with prose, so it gets a floor at the
+/// widest identifier rather than [`keep_intact`]'s content width, which would
+/// size it to the longest prose value and leave the labels nothing. Prose
+/// still wraps; the identifier does not, whenever it fits beside a
+/// minimum-width label column, because an identifier you cannot copy is
+/// useless.
+///
+/// Labels are short, so their column then takes its content width if the
+/// value column keeps its floor (or the minimum); left to comfy-table, a long
+/// value squeezes it until `Report state` breaks across two lines.
+fn keep_facts_intact(
+    table: &mut Table,
+    label_width: Option<usize>,
+    identifier_width: Option<usize>,
+    options: &RenderOptions,
+) {
+    let fits = |label: usize, value: usize| match options.width() {
+        Width::Columns(available) => label + value + 2 * COLUMN_OVERHEAD < usize::from(available),
+        Width::Unlimited => true,
+    };
+
+    let value_floor = identifier_width.filter(|&identifier| fits(MIN_COLUMN_WIDTH, identifier));
+    if let Some(identifier) = value_floor
+        && let Some(column) = table.column_mut(1)
+    {
+        // comfy-table's fixed widths count the cell's padding.
+        let floor = u16::try_from(identifier + CELL_PADDING).unwrap_or(u16::MAX);
+        column.set_constraint(ColumnConstraint::LowerBoundary(comfy_table::Width::Fixed(
+            floor,
+        )));
+    }
+
+    let value_floor = value_floor.unwrap_or(MIN_COLUMN_WIDTH);
+    if label_width.is_some_and(|label| fits(label, value_floor))
+        && let Some(column) = table.column_mut(0)
+    {
+        column.set_constraint(ColumnConstraint::ContentWidth);
+    }
 }
 
 fn values_table(columns: &[Column], rows: &[Vec<Cell>], options: &RenderOptions) -> String {
@@ -163,6 +206,9 @@ const MIN_COLUMN_WIDTH: usize = 8;
 /// Padding and separators comfy-table spends per column, plus the closing
 /// border.
 const COLUMN_OVERHEAD: usize = 3;
+
+/// The space comfy-table pads a cell with, one column on each side.
+const CELL_PADDING: usize = 2;
 
 /// Stops an identifier column from wrapping or truncating — an identifier you
 /// cannot copy is useless — for as long as the other columns still have
