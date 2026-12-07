@@ -1,6 +1,6 @@
 # NOAA Weather Client Library
 
-An asynchronous, typed Rust client for version 3.11.0 of the [NOAA Weather API](https://www.weather.gov/documentation/services-web-api). One `Client` exposes eleven endpoint handles (`client.alerts()`, `client.points()`, ...) covering all 64 NOAA operations (68 methods including four composed pagination and forecast helpers): forecasts, alerts, observations, offices, radar, aviation, text products, zones, glossary terms, and NOAA Weather Radio.
+An asynchronous, typed Rust client for version 3.12.2 of the [NOAA Weather API](https://www.weather.gov/documentation/services-web-api). One `Client` exposes eleven endpoint handles (`client.alerts()`, `client.points()`, ...) covering all 64 NOAA operations (68 methods including four composed pagination and forecast helpers): forecasts, alerts, observations, offices, radar, aviation, text products, zones, glossary terms, and NOAA Weather Radio.
 
 This project uses NOAA/NWS data but is not an official NOAA/NWS library.
 
@@ -359,7 +359,7 @@ Responses are decompressed transparently and buffered up to `max_response_bytes`
 
 For proxies, custom TLS roots, or pool tuning, pass a pre-configured `reqwest::ClientBuilder` through `ClientBuilder::reqwest_builder`. The client's own timeout, connect timeout, `User-Agent`, gzip, and redirect settings are always applied on top.
 
-The API is free and does not normally require a key. `ClientBuilder::api_key`, when set, sends `X-Api-Key` to the configured origin only and never prints the key in `Debug` output. NOAA's published 3.11 specification names the security-scheme header `API-Key`, while its description and one response header use `X-Api-Key`; do not rely on this experimental mechanism without validating it against NOAA.
+The API is free and does not normally require a key. `ClientBuilder::api_key`, when set, sends `X-Api-Key` to the configured origin only and never prints the key in `Debug` output. NOAA's published 3.12.2 specification names the security-scheme header `API-Key`, while its description and one response header use `X-Api-Key`; do not rely on this experimental mechanism without validating it against NOAA.
 
 ## Resources
 

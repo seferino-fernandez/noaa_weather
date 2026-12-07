@@ -1,6 +1,6 @@
 # NOAA Weather CLI
 
-`noaa-weather` is a typed command-line interface for version 3.11.0 of the NOAA Weather API.
+`noaa-weather` is a typed command-line interface for version 3.12.2 of the NOAA Weather API.
 
 ## Installation
 

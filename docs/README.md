@@ -1,6 +1,6 @@
 # NOAA Weather CLI Documentation
 
-`noaa-weather` targets NOAA Weather API 3.11.0. These flags are global: every structured command accepts them, before or after the subcommand.
+`noaa-weather` targets NOAA Weather API 3.12.2. These flags are global: every structured command accepts them, before or after the subcommand.
 
 | Flag | Values | Default | Meaning |
 | :--- | :--- | :--- | :--- |

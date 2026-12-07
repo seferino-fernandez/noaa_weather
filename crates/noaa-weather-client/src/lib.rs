@@ -18,7 +18,7 @@
 ///
 /// This is the API release from the specification's `info.version`, not the
 /// version of the OpenAPI document format used to describe it.
-pub const API_SPEC_VERSION: &str = "3.11.0";
+pub const API_SPEC_VERSION: &str = "3.12.2";
 
 #[macro_use]
 mod macros;

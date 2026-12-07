@@ -266,6 +266,11 @@ impl Alerts<'_> {
     ///
     /// `GET /alerts/active`
     ///
+    /// Active alerts are not paginated: since API 3.12 these responses are an
+    /// `ActiveAlertCollection`, which has no `pagination` member, so the
+    /// returned collection's `pagination` and `next_cursor()` are always
+    /// `None`.
+    ///
     /// ```no_run
     /// use noaa_weather_client::{Client, alerts::ActiveAlertsQuery};
     ///
@@ -301,6 +306,11 @@ impl Alerts<'_> {
     ///
     /// `GET /alerts/active/area/{area}`
     ///
+    /// Active alerts are not paginated: since API 3.12 these responses are an
+    /// `ActiveAlertCollection`, which has no `pagination` member, so the
+    /// returned collection's `pagination` and `next_cursor()` are always
+    /// `None`.
+    ///
     /// ```no_run
     /// use noaa_weather_client::Client;
     /// use noaa_weather_client::geo::AreaCode;
@@ -331,6 +341,11 @@ impl Alerts<'_> {
     /// Returns active alerts for one marine region.
     ///
     /// `GET /alerts/active/region/{region}`
+    ///
+    /// Active alerts are not paginated: since API 3.12 these responses are an
+    /// `ActiveAlertCollection`, which has no `pagination` member, so the
+    /// returned collection's `pagination` and `next_cursor()` are always
+    /// `None`.
     ///
     /// ```no_run
     /// use noaa_weather_client::Client;
@@ -364,6 +379,11 @@ impl Alerts<'_> {
     /// Returns active alerts for one NWS public zone or county.
     ///
     /// `GET /alerts/active/zone/{zoneId}`
+    ///
+    /// Active alerts are not paginated: since API 3.12 these responses are an
+    /// `ActiveAlertCollection`, which has no `pagination` member, so the
+    /// returned collection's `pagination` and `next_cursor()` are always
+    /// `None`.
     ///
     /// ```no_run
     /// use noaa_weather_client::{Client, ZoneId};
@@ -629,6 +649,58 @@ mod tests {
                  &certainty=Observed"
             )
         );
+    }
+
+    /// API 3.12 answers every `/alerts/active*` route with an
+    /// `ActiveAlertCollection`: `title` and `updated`, no `pagination`.
+    #[tokio::test]
+    async fn every_active_route_decodes_an_active_alert_collection() {
+        const ACTIVE: &str = r#"{"@context":{"@version":"1.1"},"type":"FeatureCollection",
+            "features":[{"type":"Feature","geometry":null,"properties":{
+            "id":"urn:oid:2.49.0.1.840.0.abc.001.1","areaDesc":"Kent",
+            "sent":"2026-09-02T03:48:00-04:00","effective":"2026-09-02T03:48:00-04:00",
+            "expires":"2026-09-02T04:45:00-04:00","status":"Actual","messageType":"Alert",
+            "category":"Met","severity":"Moderate","certainty":"Observed","urgency":"Expected",
+            "event":"Special Weather Statement","sender":"w-nws.webmaster@noaa.gov",
+            "senderName":"NWS Grand Rapids MI","scope":"Public"}}],
+            "title":"Current watches, warnings, and advisories for Michigan",
+            "updated":"2026-12-07T19:18:28+00:00"}"#;
+
+        let server = MockServer::start().await;
+        for route in [
+            "/alerts/active",
+            "/alerts/active/area/MI",
+            "/alerts/active/region/GL",
+            "/alerts/active/zone/MIZ044",
+        ] {
+            mount(&server, route, ACTIVE, "application/geo+json").await;
+        }
+
+        let client = client_for(&server);
+        let alerts = client.alerts();
+        let zone = "MIZ044".parse().unwrap();
+        let area = AreaCode::StateTerritoryCode(StateTerritoryCode::Mi);
+        for collection in [
+            alerts.active(&ActiveAlertsQuery::default()).await.unwrap(),
+            alerts.active_for_area(&area).await.unwrap(),
+            alerts
+                .active_for_marine_region(MarineRegionCode::Gl)
+                .await
+                .unwrap(),
+            alerts.active_for_zone(&zone).await.unwrap(),
+        ] {
+            assert_eq!(collection.len(), 1);
+            assert_eq!(
+                collection.title.as_deref(),
+                Some("Current watches, warnings, and advisories for Michigan")
+            );
+            assert_eq!(
+                collection.updated.map(|updated| updated.to_string()),
+                Some("2026-12-07T19:18:28+00:00".to_owned())
+            );
+            assert_eq!(collection.pagination, None);
+            assert_eq!(collection.next_cursor(), None);
+        }
     }
 
     #[tokio::test]
