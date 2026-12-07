@@ -1427,7 +1427,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "noaa_weather_cli"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -1450,7 +1450,7 @@ dependencies = [
 
 [[package]]
 name = "noaa_weather_client"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "bytes",
  "jiff 1.1.0",
@@ -1471,7 +1471,7 @@ dependencies = [
 
 [[package]]
 name = "noaa_weather_mcp"
-version = "2.0.0"
+version = "3.0.0"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -2267,11 +2267,10 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "simd_cesu8"
-version = "1.2.0"
+version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "11031e251abf8611c80f460e19dbdeb54a66db918e49c65a7065b46ac7aec520"
+checksum = "51d61a816cde498a2e06c57cadc42c3f2f149eadcaf9e18ab388d4190d683873"
 dependencies = [
- "rustc_version",
  "simdutf8",
 ]
 
