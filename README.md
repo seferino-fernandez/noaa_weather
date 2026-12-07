@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Rust](https://img.shields.io/badge/rust-2024-orange.svg)](https://www.rust-lang.org)
 
-A Rust-idiomatic client library and command-line interface for version 3.11.0 of the [NOAA Weather API](https://www.weather.gov/documentation/services-web-api). Get forecasts, alerts, observations, office briefings and weather stories, radar telemetry, aviation products, and NOAA Weather Radio data directly from the National Weather Service.
+A Rust-idiomatic client library and command-line interface for version 3.12.2 of the [NOAA Weather API](https://www.weather.gov/documentation/services-web-api). Get forecasts, alerts, observations, office briefings and weather stories, radar telemetry, aviation products, and NOAA Weather Radio data directly from the National Weather Service.
 
 > **Note**: This project uses data published by NOAA/NWS but is otherwise unaffiliated with the National Weather Service and is not an official NOAA/NWS library.
 

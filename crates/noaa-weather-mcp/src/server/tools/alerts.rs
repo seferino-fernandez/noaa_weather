@@ -44,7 +44,7 @@ impl NoaaWeatherServer {
     /// Returns one page of currently active NOAA weather alerts matching the supplied filters.
     #[rmcp::tool(
         name = "alerts_active",
-        description = "Return one NOAA page of currently active weather alerts matching optional status, message, event, location, urgency, severity, and certainty filters.",
+        description = "Return all currently active NOAA weather alerts (NOAA does not paginate them) matching optional status, message, event, location, urgency, severity, and certainty filters.",
         annotations(
             title = "Get Active NOAA Weather Alerts",
             read_only_hint = true,
