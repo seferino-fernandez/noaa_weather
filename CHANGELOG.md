@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0](https://github.com/seferino-fernandez/noaa_weather/compare/v2.0.0...v3.0.0)
+_07 December 2026_
+
+### Breaking changes
+
+* *(deps)* Update all dependencies to latest, including jiff 1.1
+
+noaa_weather_client exposes jiff types in its public API
+and now depends on jiff 1.x instead of 0.2. `OffsetDateTime::to_zoned` and
+
+
+### Added
+
+* Support NOAA Weather API 3.12.2
+
+### Fixed
+
+* *(client)* Accept underscores, hyphens and two-letter station ids
+* *(cli)* Keep facts-table labels on one line
+
 ## [2.0.0](https://github.com/seferino-fernandez/noaa_weather/compare/v1.3.0...v2.0.0)
 _07 September 2026_
 
